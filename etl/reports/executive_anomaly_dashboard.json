@@ -1,0 +1,9 @@
+{
+    "criticalMachines": 0,
+    "highRiskMachines": 80,
+    "mediumRiskMachines": 18,
+    "lowRiskMachines": 2,
+    "averageFailureProbability": 34.5,
+    "topFailureCause": "Hydraulic Issue",
+    "highestRiskMachine": "Machine 13"
+}

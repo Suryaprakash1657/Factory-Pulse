@@ -1,0 +1,246 @@
+{
+    "generated_at": "2026-08-07 10:10:18",
+    "telemetry_correlation": {
+        "pearson": {
+            "volt": {
+                "volt": 1.0,
+                "rotate": -0.0015105847511461359,
+                "pressure": 0.0016516904542921073,
+                "vibration": 0.0023902962555203146
+            },
+            "rotate": {
+                "volt": -0.0015105847511461359,
+                "rotate": 1.0,
+                "pressure": -0.0006880123615199172,
+                "vibration": -0.0030562195125756453
+            },
+            "pressure": {
+                "volt": 0.0016516904542921073,
+                "rotate": -0.0006880123615199172,
+                "pressure": 1.0,
+                "vibration": 0.0013949969132549494
+            },
+            "vibration": {
+                "volt": 0.0023902962555203146,
+                "rotate": -0.0030562195125756453,
+                "pressure": 0.0013949969132549494,
+                "vibration": 1.0
+            }
+        },
+        "spearman": {
+            "volt": {
+                "volt": 1.0,
+                "rotate": -0.0012741253369378278,
+                "pressure": 0.0021079147880537076,
+                "vibration": 0.0024248567467719476
+            },
+            "rotate": {
+                "volt": -0.0012741253369378278,
+                "rotate": 1.0,
+                "pressure": 0.00012872834760624573,
+                "vibration": -0.002790356082818056
+            },
+            "pressure": {
+                "volt": 0.0021079147880537076,
+                "rotate": 0.00012872834760624573,
+                "pressure": 1.0,
+                "vibration": 0.00130478762487361
+            },
+            "vibration": {
+                "volt": 0.0024248567467719476,
+                "rotate": -0.002790356082818056,
+                "pressure": 0.00130478762487361,
+                "vibration": 1.0
+            }
+        },
+        "strongest_positive": {
+            "sensor1": "volt",
+            "sensor2": "vibration",
+            "r": 0.0023902962555203146,
+            "strength": "Very Weak"
+        },
+        "strongest_negative": {
+            "sensor1": "rotate",
+            "sensor2": "vibration",
+            "r": -0.0030562195125756453,
+            "strength": "Very Weak"
+        },
+        "relationships": [
+            {
+                "sensor1": "volt",
+                "sensor2": "rotate",
+                "pearson": -0.0015105847511461359,
+                "spearman": -0.0012741253369378278,
+                "strength": "Very Weak"
+            },
+            {
+                "sensor1": "volt",
+                "sensor2": "pressure",
+                "pearson": 0.0016516904542921073,
+                "spearman": 0.0021079147880537076,
+                "strength": "Very Weak"
+            },
+            {
+                "sensor1": "volt",
+                "sensor2": "vibration",
+                "pearson": 0.0023902962555203146,
+                "spearman": 0.0024248567467719476,
+                "strength": "Very Weak"
+            },
+            {
+                "sensor1": "rotate",
+                "sensor2": "pressure",
+                "pearson": -0.0006880123615199172,
+                "spearman": 0.00012872834760624573,
+                "strength": "Very Weak"
+            },
+            {
+                "sensor1": "rotate",
+                "sensor2": "vibration",
+                "pearson": -0.0030562195125756453,
+                "spearman": -0.002790356082818056,
+                "strength": "Very Weak"
+            },
+            {
+                "sensor1": "pressure",
+                "sensor2": "vibration",
+                "pearson": 0.0013949969132549494,
+                "spearman": 0.00130478762487361,
+                "strength": "Very Weak"
+            }
+        ]
+    },
+    "machine_relationships": [
+        {
+            "sensor": "volt",
+            "mean": 170.77773639409244,
+            "median": 170.6073378572595,
+            "std": 15.509114206502083,
+            "pearson_correlation": -0.0006667696920598624,
+            "strength": "Very Weak"
+        },
+        {
+            "sensor": "rotate",
+            "mean": 446.60511889626343,
+            "median": 447.55814952108653,
+            "std": 52.67388603563265,
+            "pearson_correlation": -0.0009754404018187568,
+            "strength": "Very Weak"
+        },
+        {
+            "sensor": "pressure",
+            "mean": 100.85866799107882,
+            "median": 100.42555868288349,
+            "std": 11.048679392647115,
+            "pearson_correlation": 0.003807222280790505,
+            "strength": "Very Weak"
+        },
+        {
+            "sensor": "vibration",
+            "mean": 40.38500676114477,
+            "median": 40.237246897880354,
+            "std": 5.370360561718393,
+            "pearson_correlation": 0.017347228547486316,
+            "strength": "Very Weak"
+        }
+    ],
+    "model_vibration_averages": {
+        "model1": 40.43766504054571,
+        "model2": 40.39163334333529,
+        "model3": 40.39519997809594,
+        "model4": 40.34400841861525
+    },
+    "highest_variance_sensor": "rotate",
+    "variances": {
+        "volt": 240.53262347032475,
+        "rotate": 2774.538270094816,
+        "pressure": 122.07331632150502,
+        "vibration": 28.840772562860295
+    },
+    "failure_analysis": [
+        {
+            "metric": "volt",
+            "avg_24h_pre_failure": 176.12997307511603,
+            "fleet_wide_avg": 170.77773639409244,
+            "percentage_difference_pct": 3.1340365518562576,
+            "avg_failed_machines": 170.78383430139917,
+            "avg_healthy_machines": 170.4789389360624
+        },
+        {
+            "metric": "rotate",
+            "avg_24h_pre_failure": 417.34675522419025,
+            "fleet_wide_avg": 446.60511889626343,
+            "percentage_difference_pct": -6.551282650853195,
+            "avg_failed_machines": 446.57576760870916,
+            "avg_healthy_machines": 448.0433319864246
+        },
+        {
+            "metric": "pressure",
+            "avg_24h_pre_failure": 105.5733005293826,
+            "fleet_wide_avg": 100.85866799107882,
+            "percentage_difference_pct": 4.6744941532648525,
+            "avg_failed_machines": 100.86402873028487,
+            "avg_healthy_machines": 100.5959917699826
+        },
+        {
+            "metric": "vibration",
+            "avg_24h_pre_failure": 42.920751732028585,
+            "fleet_wide_avg": 40.38500676114477,
+            "percentage_difference_pct": 6.278926696438003,
+            "avg_failed_machines": 40.386284612408794,
+            "avg_healthy_machines": 40.32239204920756
+        }
+    ],
+    "failed_machine_count": 98,
+    "healthy_machine_count": 2,
+    "maintenance_relationships": {
+        "avg_maint_count": 32.86,
+        "median_maint_count": 33.0,
+        "avg_age_at_maint": 11.372185027388923,
+        "avg_vib_frequently_maintained": 40.39332557026253,
+        "avg_pres_frequently_maintained": 100.85453423798982
+    },
+    "error_relationships": {
+        "overall_frequencies": {
+            "error1": 1010,
+            "error2": 988,
+            "error3": 838,
+            "error4": 727,
+            "error5": 356
+        },
+        "by_model": {
+            "model1": 672,
+            "model2": 702,
+            "model3": 1328,
+            "model4": 1217
+        },
+        "pre_failure_24h_counts": {
+            "error3": 300,
+            "error2": 298,
+            "error1": 218,
+            "error5": 204,
+            "error4": 161
+        },
+        "machine_stats": {
+            "mean": 39.19,
+            "median": 39.0,
+            "std": 6.882410606580789
+        }
+    },
+    "key_findings": {
+        "oldest_model": "model3",
+        "oldest_age": 20,
+        "youngest_model": "model4",
+        "youngest_age": 0,
+        "highest_vibration_model": "model1",
+        "highest_vibration_value": 40.43766504054571,
+        "highest_failure_model": "model3",
+        "highest_failure_count": 221
+    },
+    "business_recommendations": [
+        "Establish Dynamic Vibration Baseline alerts: Although overall vibration correlation is moderate, individual machines experience spikes prior to failure. Implement anomalous deviation alarms rather than fixed thresholds.",
+        "Prioritize Error `ERROR3` Responses: Error `ERROR3` was the most frequent error occurring within the 24-hour window before failures. Treat this error as a critical predictive warning. Update maintenance protocols to flag this error for immediate diagnostic inspection.",
+        "Target Model `MODEL3` for Preventive Maintenance Overhauls: Model `MODEL3` recorded the highest failure count (221 failures). Schedule focused maintenance reviews and component audits for Model `MODEL3` machines.",
+        "Perform Fleet-Wide Asset Calibrations: Telemetry sensors demonstrate weak correlation with machine age, indicating that failures and sensor wear are distributed evenly. Maintain consistent calibration intervals across all machine ages."
+    ]
+}

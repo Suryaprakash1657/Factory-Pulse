@@ -1,0 +1,28 @@
+{
+    "metadata": {
+        "execution_time": "2026-08-07 10:10:46",
+        "total_telemetry_rows": 876100
+    },
+    "totals": {
+        "total_anomalies_detected": 131695,
+        "statistical_anomalies": 54838,
+        "engineering_violations": 8887,
+        "rolling_anomalies": 27757
+    },
+    "by_sensor": {
+        "volt": 30328,
+        "rotate": 31482,
+        "pressure": 36056,
+        "vibration": 33829
+    },
+    "by_severity": {
+        "Warning": 114938,
+        "Critical": 16757,
+        "Normal": 0
+    },
+    "fleet_risk_summary": {
+        "High": 80,
+        "Medium": 18,
+        "Low": 2
+    }
+}

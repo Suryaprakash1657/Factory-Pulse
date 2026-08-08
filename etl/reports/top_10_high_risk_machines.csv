@@ -1,0 +1,11 @@
+Machine ID,Model,Calculated Risk Score,Failure Probability,Risk Level,Maintenance Window,Likely Cause,Primary Recommendation
+13,model1,60.90412121632072,36.02912121632072,High,Next 14 Days,Hydraulic Issue,Inspect asset during next scheduled downtime
+22,model1,60.625874536586544,48.15087453658654,High,Next 14 Days,Hydraulic Issue,Inspect asset during next scheduled downtime
+21,model2,60.36499784642851,45.639997846428514,High,Next 14 Days,Hydraulic Issue,Inspect asset during next scheduled downtime
+98,model2,60.17114995224762,47.39614995224762,High,Next 14 Days,Hydraulic Issue,Inspect asset during next scheduled downtime
+49,model1,59.966437425088934,43.566437425088935,High,Next 14 Days,Hydraulic Issue,Inspect asset during next scheduled downtime
+99,model1,59.95170843042657,51.751708430426575,High,Next 14 Days,Hydraulic Issue,Inspect asset during next scheduled downtime
+71,model2,59.84237138345535,43.86177873702528,High,Next 14 Days,Hydraulic Issue,Inspect asset during next scheduled downtime
+37,model1,59.50347393887275,45.25347393887275,High,Next 14 Days,Hydraulic Issue,Inspect asset during next scheduled downtime
+16,model1,59.15612774683582,45.15373039555671,High,Next 14 Days,Motor Misalignment,Inspect asset during next scheduled downtime
+17,model1,59.04001013628999,46.84001013628999,High,Next 14 Days,Bearing Wear,Inspect asset during next scheduled downtime

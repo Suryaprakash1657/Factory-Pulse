@@ -1,0 +1,6 @@
+metric,value
+average_maintenance_count_per_machine,32.86
+median_maintenance_count_per_machine,33.0
+average_machine_age_at_maintenance,11.372185027388923
+average_vibration_frequently_maintained,40.39332557026253
+average_pressure_frequently_maintained,100.85453423798982

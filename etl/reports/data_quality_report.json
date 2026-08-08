@@ -1,0 +1,110 @@
+{
+    "execution_summary": {
+        "status": "Success",
+        "total_orphan_machine_ids": 0,
+        "orphan_details": {}
+    },
+    "datasets": {
+        "Machines": {
+            "dataset": "Machines",
+            "total_rows": 100,
+            "valid_rows": 100,
+            "invalid_rows": 0,
+            "duplicates_removed": 0,
+            "missing_values": 0,
+            "data_type_corrections": 2
+        },
+        "Telemetry": {
+            "dataset": "Telemetry",
+            "total_rows": 876100,
+            "valid_rows": 876100,
+            "invalid_rows": 0,
+            "duplicates_removed": 0,
+            "missing_values": 0,
+            "data_type_corrections": 0
+        },
+        "Errors": {
+            "dataset": "Errors",
+            "total_rows": 3919,
+            "valid_rows": 3919,
+            "invalid_rows": 0,
+            "duplicates_removed": 0,
+            "missing_values": 0,
+            "data_type_corrections": 0
+        },
+        "Failures": {
+            "dataset": "Failures",
+            "total_rows": 761,
+            "valid_rows": 761,
+            "invalid_rows": 0,
+            "duplicates_removed": 0,
+            "missing_values": 0,
+            "data_type_corrections": 0
+        },
+        "Maintenance": {
+            "dataset": "Maintenance",
+            "total_rows": 3286,
+            "valid_rows": 3286,
+            "invalid_rows": 0,
+            "duplicates_removed": 0,
+            "missing_values": 0,
+            "data_type_corrections": 0
+        }
+    },
+    "summary_statistics": {
+        "Machines": {
+            "age": {
+                "count": 100.0,
+                "mean": 11.33,
+                "std": 5.856973741971311,
+                "min": 0.0,
+                "25%": 6.75,
+                "50%": 12.0,
+                "75%": 16.0,
+                "max": 20.0
+            }
+        },
+        "Telemetry": {
+            "volt": {
+                "count": 876100.0,
+                "mean": 170.77773639409244,
+                "std": 15.509114206502083,
+                "min": 97.333603782359,
+                "25%": 160.304927389489,
+                "50%": 170.6073378572595,
+                "75%": 181.0044934376615,
+                "max": 255.124717259791
+            },
+            "rotate": {
+                "count": 876100.0,
+                "mean": 446.60511889626343,
+                "std": 52.67388603563265,
+                "min": 138.432075304341,
+                "25%": 412.3057137615095,
+                "50%": 447.55814952108653,
+                "75%": 482.1765999103162,
+                "max": 695.020984403396
+            },
+            "pressure": {
+                "count": 876100.0,
+                "mean": 100.85866799107882,
+                "std": 11.048679392647115,
+                "min": 51.2371057734253,
+                "25%": 93.49818094101701,
+                "50%": 100.42555868288349,
+                "75%": 107.55523137595675,
+                "max": 185.951997730866
+            },
+            "vibration": {
+                "count": 876100.0,
+                "mean": 40.38500676114477,
+                "std": 5.370360561718393,
+                "min": 14.877053998383,
+                "25%": 36.77729862641155,
+                "50%": 40.237246897880354,
+                "75%": 43.78493828768238,
+                "max": 76.7910723016723
+            }
+        }
+    }
+}
