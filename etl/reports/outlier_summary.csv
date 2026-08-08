@@ -1,0 +1,11 @@
+Dataset,Column,Outlier Count,Percentage of Outliers
+Machines,machineID,0,0.0
+Machines,age,0,0.0
+Telemetry,machineID,0,0.0
+Telemetry,volt,7466,0.852185823536126
+Telemetry,rotate,8568,0.9779705513069284
+Telemetry,pressure,15587,1.779134801963246
+Telemetry,vibration,11111,1.268234219837918
+Errors,machineID,0,0.0
+Failures,machineID,0,0.0
+Maintenance,machineID,0,0.0

@@ -1,0 +1,467 @@
+{
+    "generated_at": "2026-08-07 10:10:38",
+    "fleet_health": 92.38120746984707,
+    "fleet_risk": 60.33847212683636,
+    "fleet_reliability": 8.305,
+    "fleet_stability": 3.4037203191290404,
+    "fleet_availability": 90.08200000000001,
+    "critical_asset_count": 0,
+    "high_priority_asset_count": 87,
+    "medium_priority_asset_count": 11,
+    "low_priority_asset_count": 2,
+    "maintenance_event_count": 3286,
+    "failure_event_count": 761,
+    "error_event_count": 3919,
+    "top_health_machines": [
+        {
+            "Machine ID": 98,
+            "Model": "model2",
+            "Health Index": 90.75041465159394,
+            "Risk Score": 69.08509739090321,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 99,
+            "Model": "model1",
+            "Health Index": 90.83079402486055,
+            "Risk Score": 71.60378655153897,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 37,
+            "Model": "model1",
+            "Health Index": 90.83445812350236,
+            "Risk Score": 69.81524550369384,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 22,
+            "Model": "model1",
+            "Health Index": 91.04979062722605,
+            "Risk Score": 71.26324689901743,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 17,
+            "Model": "model1",
+            "Health Index": 91.0883488114501,
+            "Risk Score": 70.66605911890008,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 73,
+            "Model": "model2",
+            "Health Index": 91.15439760036104,
+            "Risk Score": 57.43747797891389,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 20,
+            "Model": "model2",
+            "Health Index": 91.26798633731472,
+            "Risk Score": 65.45615351501291,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 49,
+            "Model": "model1",
+            "Health Index": 91.34124108390745,
+            "Risk Score": 69.87523900104466,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 71,
+            "Model": "model2",
+            "Health Index": 91.3728876628381,
+            "Risk Score": 68.81695072922713,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 94,
+            "Model": "model2",
+            "Health Index": 91.4141676589034,
+            "Risk Score": 68.75417606242816,
+            "Maintenance Priority": "High"
+        }
+    ],
+    "top_risk_machines": [
+        {
+            "Machine ID": 99,
+            "Model": "model1",
+            "Risk Score": 71.60378655153897,
+            "Health Index": 90.83079402486055,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 22,
+            "Model": "model1",
+            "Risk Score": 71.26324689901743,
+            "Health Index": 91.04979062722605,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 81,
+            "Model": "model4",
+            "Risk Score": 71.16848210967088,
+            "Health Index": 92.98230736944446,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 63,
+            "Model": "model4",
+            "Risk Score": 71.00204457476998,
+            "Health Index": 92.3275182254913,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 79,
+            "Model": "model3",
+            "Risk Score": 70.69100285910741,
+            "Health Index": 92.3385182718772,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 17,
+            "Model": "model1",
+            "Risk Score": 70.66605911890008,
+            "Health Index": 91.0883488114501,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 78,
+            "Model": "model4",
+            "Risk Score": 70.55105480729875,
+            "Health Index": 92.13795771111012,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 49,
+            "Model": "model1",
+            "Risk Score": 69.87523900104466,
+            "Health Index": 91.34124108390745,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 37,
+            "Model": "model1",
+            "Risk Score": 69.81524550369384,
+            "Health Index": 90.83445812350236,
+            "Maintenance Priority": "High"
+        },
+        {
+            "Machine ID": 54,
+            "Model": "model2",
+            "Risk Score": 69.55300875980697,
+            "Health Index": 92.87482305958201,
+            "Maintenance Priority": "High"
+        }
+    ],
+    "top_reliable_machines": [
+        {
+            "Machine ID": 77,
+            "Model": "model4",
+            "Reliability Score": 89.0,
+            "Availability Score": 93.4
+        },
+        {
+            "Machine ID": 6,
+            "Model": "model3",
+            "Reliability Score": 88.5,
+            "Availability Score": 93.2
+        },
+        {
+            "Machine ID": 46,
+            "Model": "model4",
+            "Reliability Score": 55.5,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 57,
+            "Model": "model4",
+            "Reliability Score": 53.5,
+            "Availability Score": 90.2
+        },
+        {
+            "Machine ID": 72,
+            "Model": "model4",
+            "Reliability Score": 49.0,
+            "Availability Score": 91.2
+        },
+        {
+            "Machine ID": 29,
+            "Model": "model4",
+            "Reliability Score": 48.5,
+            "Availability Score": 90.2
+        },
+        {
+            "Machine ID": 100,
+            "Model": "model4",
+            "Reliability Score": 39.5,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 41,
+            "Model": "model4",
+            "Reliability Score": 39.5,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 27,
+            "Model": "model3",
+            "Reliability Score": 39.5,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 34,
+            "Model": "model4",
+            "Reliability Score": 38.0,
+            "Availability Score": 90.0
+        }
+    ],
+    "top_stable_machines": [
+        {
+            "Machine ID": 79,
+            "Model": "model3",
+            "Stability Score": 24.487897579576483,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 41,
+            "Model": "model4",
+            "Stability Score": 20.0405444098472,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 18,
+            "Model": "model3",
+            "Stability Score": 19.541619346309517,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 61,
+            "Model": "model4",
+            "Stability Score": 19.20563450293379,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 56,
+            "Model": "model1",
+            "Stability Score": 19.010211417384753,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 68,
+            "Model": "model3",
+            "Stability Score": 18.695881948811433,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 37,
+            "Model": "model1",
+            "Stability Score": 17.524369946938663,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 38,
+            "Model": "model4",
+            "Stability Score": 17.378443324894164,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 88,
+            "Model": "model4",
+            "Stability Score": 17.100714148805565,
+            "Availability Score": 90.0
+        },
+        {
+            "Machine ID": 40,
+            "Model": "model2",
+            "Stability Score": 15.45669433479378,
+            "Availability Score": 90.0
+        }
+    ],
+    "maintenance_priority_list": [
+        {
+            "Machine ID": 1,
+            "Model": "model3",
+            "Maintenance Priority": "High",
+            "Health Index": 92.21325846490426,
+            "Risk Score": 67.00132419880862
+        },
+        {
+            "Machine ID": 2,
+            "Model": "model4",
+            "Maintenance Priority": "High",
+            "Health Index": 93.03431500981937,
+            "Risk Score": 56.221118578182626
+        },
+        {
+            "Machine ID": 3,
+            "Model": "model3",
+            "Maintenance Priority": "High",
+            "Health Index": 92.78052702884904,
+            "Risk Score": 68.13785360024366
+        },
+        {
+            "Machine ID": 4,
+            "Model": "model3",
+            "Maintenance Priority": "High",
+            "Health Index": 93.00806325448426,
+            "Risk Score": 64.45316108217673
+        },
+        {
+            "Machine ID": 5,
+            "Model": "model3",
+            "Maintenance Priority": "High",
+            "Health Index": 92.56470529484308,
+            "Risk Score": 67.30227599723639
+        },
+        {
+            "Machine ID": 6,
+            "Model": "model3",
+            "Maintenance Priority": "Low",
+            "Health Index": 93.13273533454161,
+            "Risk Score": 17.333888809365206
+        },
+        {
+            "Machine ID": 7,
+            "Model": "model3",
+            "Maintenance Priority": "High",
+            "Health Index": 92.1120327599443,
+            "Risk Score": 58.598212597765844
+        },
+        {
+            "Machine ID": 8,
+            "Model": "model3",
+            "Maintenance Priority": "High",
+            "Health Index": 92.75361693362971,
+            "Risk Score": 64.06101834253717
+        },
+        {
+            "Machine ID": 9,
+            "Model": "model4",
+            "Maintenance Priority": "High",
+            "Health Index": 92.82450516701758,
+            "Risk Score": 57.45422582056307
+        },
+        {
+            "Machine ID": 10,
+            "Model": "model3",
+            "Maintenance Priority": "High",
+            "Health Index": 93.25166581317679,
+            "Risk Score": 63.8052219792275
+        },
+        {
+            "Machine ID": 11,
+            "Model": "model2",
+            "Maintenance Priority": "High",
+            "Health Index": 92.49582621234418,
+            "Risk Score": 66.12686661149432
+        },
+        {
+            "Machine ID": 12,
+            "Model": "model3",
+            "Maintenance Priority": "High",
+            "Health Index": 92.98276234811169,
+            "Risk Score": 66.88955949834403
+        },
+        {
+            "Machine ID": 13,
+            "Model": "model1",
+            "Maintenance Priority": "High",
+            "Health Index": 91.52895555731473,
+            "Risk Score": 58.551231534060534
+        },
+        {
+            "Machine ID": 14,
+            "Model": "model3",
+            "Maintenance Priority": "High",
+            "Health Index": 93.04970793716595,
+            "Risk Score": 60.75749577779406
+        },
+        {
+            "Machine ID": 15,
+            "Model": "model3",
+            "Maintenance Priority": "High",
+            "Health Index": 92.30416675205126,
+            "Risk Score": 69.33665857478081
+        },
+        {
+            "Machine ID": 16,
+            "Model": "model1",
+            "Maintenance Priority": "High",
+            "Health Index": 91.53744733735361,
+            "Risk Score": 67.1694477921676
+        },
+        {
+            "Machine ID": 17,
+            "Model": "model1",
+            "Maintenance Priority": "High",
+            "Health Index": 91.0883488114501,
+            "Risk Score": 70.66605911890008
+        },
+        {
+            "Machine ID": 18,
+            "Model": "model3",
+            "Maintenance Priority": "High",
+            "Health Index": 92.07226732317672,
+            "Risk Score": 60.877180428578825
+        },
+        {
+            "Machine ID": 19,
+            "Model": "model3",
+            "Maintenance Priority": "High",
+            "Health Index": 91.84063605790845,
+            "Risk Score": 54.46506422099714
+        },
+        {
+            "Machine ID": 20,
+            "Model": "model2",
+            "Maintenance Priority": "High",
+            "Health Index": 91.26798633731472,
+            "Risk Score": 65.45615351501291
+        },
+        {
+            "Machine ID": 21,
+            "Model": "model2",
+            "Maintenance Priority": "High",
+            "Health Index": 91.71278087957803,
+            "Risk Score": 66.8153284412077
+        },
+        {
+            "Machine ID": 22,
+            "Model": "model1",
+            "Maintenance Priority": "High",
+            "Health Index": 91.04979062722605,
+            "Risk Score": 71.26324689901743
+        },
+        {
+            "Machine ID": 23,
+            "Model": "model1",
+            "Maintenance Priority": "High",
+            "Health Index": 91.60005478414045,
+            "Risk Score": 66.8242597174365
+        },
+        {
+            "Machine ID": 24,
+            "Model": "model1",
+            "Maintenance Priority": "High",
+            "Health Index": 91.66888557522695,
+            "Risk Score": 66.9780169805767
+        },
+        {
+            "Machine ID": 25,
+            "Model": "model4",
+            "Maintenance Priority": "High",
+            "Health Index": 92.64435274574969,
+            "Risk Score": 64.85859666531367
+        }
+    ],
+    "executive_recommendations": [
+        "Preventive scheduling: Fleet health remains high. Keep standard preventive schedules for assets in High and Medium priority tiers.",
+        "Address Fleet-Wide Fatigue: The overall Fleet Risk Score is high (60.3/100). Review sensor deviations and components wear characteristics of deteriorating assets to decrease fleet risk.",
+        "Perform Reliability Audits for Model MODEL3: This model shows the highest failure count (221 failures). Schedule mechanical checks and audit component quality specifically for Model MODEL3 machines.",
+        "Prioritize Replacement of Component COMP2: Component COMP2 accounts for 26.3% of all replacements. Standardize stock levels of this part in local storage."
+    ],
+    "downtime_disclaimer": "Note: Availability is an estimated KPI derived from maintenance and failure events, as the dataset does not record true downtime duration."
+}

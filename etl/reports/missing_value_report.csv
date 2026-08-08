@@ -1,0 +1,19 @@
+Dataset,Column,Missing Count,Missing Percentage
+Machines,machineID,0,0.0
+Machines,model,0,0.0
+Machines,age,0,0.0
+Telemetry,datetime,0,0.0
+Telemetry,machineID,0,0.0
+Telemetry,volt,0,0.0
+Telemetry,rotate,0,0.0
+Telemetry,pressure,0,0.0
+Telemetry,vibration,0,0.0
+Errors,datetime,0,0.0
+Errors,machineID,0,0.0
+Errors,errorID,0,0.0
+Failures,datetime,0,0.0
+Failures,machineID,0,0.0
+Failures,failure,0,0.0
+Maintenance,datetime,0,0.0
+Maintenance,machineID,0,0.0
+Maintenance,comp,0,0.0

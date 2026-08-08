@@ -1,0 +1,56 @@
+{
+    "completeness": 1.0,
+    "duplicate_records": 0,
+    "duplicate_score": 1.0,
+    "missing_values": 0,
+    "invalid_values": 0,
+    "validity_score": 1.0,
+    "overall_quality_score": 100.0,
+    "dataset_details": {
+        "Machines": {
+            "total_rows_raw": 100,
+            "valid_rows_cleaned": 100,
+            "completeness": 1.0,
+            "duplicates_count": 0,
+            "missing_count": 0,
+            "invalid_count": 0,
+            "validity_score": 1.0
+        },
+        "Telemetry": {
+            "total_rows_raw": 876100,
+            "valid_rows_cleaned": 876100,
+            "completeness": 1.0,
+            "duplicates_count": 0,
+            "missing_count": 0,
+            "invalid_count": 0,
+            "validity_score": 1.0
+        },
+        "Errors": {
+            "total_rows_raw": 3919,
+            "valid_rows_cleaned": 3919,
+            "completeness": 1.0,
+            "duplicates_count": 0,
+            "missing_count": 0,
+            "invalid_count": 0,
+            "validity_score": 1.0
+        },
+        "Failures": {
+            "total_rows_raw": 761,
+            "valid_rows_cleaned": 761,
+            "completeness": 1.0,
+            "duplicates_count": 0,
+            "missing_count": 0,
+            "invalid_count": 0,
+            "validity_score": 1.0
+        },
+        "Maintenance": {
+            "total_rows_raw": 3286,
+            "valid_rows_cleaned": 3286,
+            "completeness": 1.0,
+            "duplicates_count": 0,
+            "missing_count": 0,
+            "invalid_count": 0,
+            "validity_score": 1.0
+        }
+    }
+}
