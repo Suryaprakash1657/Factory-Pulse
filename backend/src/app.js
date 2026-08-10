@@ -16,6 +16,7 @@ const defectRoutes = require('./routes/defect.routes');
 const alertRoutes = require('./routes/alert.routes');
 const settingsRoutes = require('./routes/settings.routes');
 const analyticsRoutes = require('./routes/analytics.routes');
+const userRoutes = require('./routes/users.routes');
 
 const app = express();
 
@@ -44,6 +45,7 @@ app.use('/api/v1/defects', defectRoutes);
 app.use('/api/v1/alerts', alertRoutes);
 app.use('/api/v1/settings', settingsRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
+app.use('/api/v1/users', userRoutes);
 
 // Handle 404
 app.use((req, res) => {

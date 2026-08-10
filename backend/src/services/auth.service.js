@@ -21,12 +21,12 @@ class AuthService {
     // Hash password securely using bcrypt
     const passwordHash = await AuthModel.hashPassword(password);
 
-    // Persist new user to the database
+    // Persist new user to the database, forcing 'Operator' role
     const newUser = await UserModel.create({
       name,
       email,
       passwordHash,
-      role
+      role: 'Operator'
     });
 
     // Generate JWT token

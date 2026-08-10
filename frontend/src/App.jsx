@@ -14,6 +14,7 @@ import Login from './pages/Login';
 import SignUp from './pages/SignUp';
 import AlertsHistory from './pages/AlertsHistory';
 import TelemetryHistory from './pages/TelemetryHistory';
+import UserManagement from './pages/UserManagement';
 // API services
 import { 
   getMachines, 
@@ -556,6 +557,17 @@ export default function App() {
             machines={machines} 
             defects={defects}
             onViewDetails={handleViewDetails}
+          />
+        );
+      case 'users':
+        if (currentUser?.role !== 'Admin') {
+          // Prevent non-admin access and return to dashboard
+          setTimeout(() => setCurrentPage('dashboard'), 0);
+          return null;
+        }
+        return (
+          <UserManagement 
+            currentUser={currentUser}
           />
         );
       case 'settings':

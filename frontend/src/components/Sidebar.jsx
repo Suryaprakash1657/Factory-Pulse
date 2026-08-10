@@ -7,7 +7,8 @@ import {
   Settings as SettingsIcon,
   Activity,
   LogOut,
-  AlertTriangle
+  AlertTriangle,
+  Users
 } from 'lucide-react';
 
 function Sidebar({ currentPage, setCurrentPage, currentUser, onLogout }) {
@@ -18,9 +19,10 @@ function Sidebar({ currentPage, setCurrentPage, currentUser, onLogout }) {
     { id: 'telemetry', name: 'Telemetry Logs', icon: Activity },
     { id: 'logs', name: 'Operations Log', icon: FileSpreadsheet },
     { id: 'analytics', name: 'Analytics', icon: BarChart3 },
+    { id: 'users', name: 'User Management', icon: Users },
     { id: 'settings', name: 'Settings', icon: SettingsIcon },
   ].filter(item => {
-    if (item.id === 'settings') {
+    if (item.id === 'settings' || item.id === 'users') {
       return currentUser?.role === 'Admin';
     }
     return true;
