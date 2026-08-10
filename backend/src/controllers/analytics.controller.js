@@ -270,6 +270,30 @@ const getPaginatedErrors = async (req, res, next) => {
   }
 };
 
+const getAnalyticsOverview = async (req, res, next) => {
+  try {
+    const overview = await AnalyticsService.getAnalyticsOverview();
+    return res.status(200).json({
+      success: true,
+      data: overview
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getMaintenanceMonthlySummary = async (req, res, next) => {
+  try {
+    const monthlySummary = await AnalyticsService.getMaintenanceMonthlySummary();
+    return res.status(200).json({
+      success: true,
+      data: monthlySummary
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getFleetKPISummary,
   getPaginatedMachineKPIs,
@@ -290,5 +314,7 @@ module.exports = {
   getFailureSummary,
   getPaginatedFailures,
   getErrorSummary,
-  getPaginatedErrors
+  getPaginatedErrors,
+  getAnalyticsOverview,
+  getMaintenanceMonthlySummary
 };

@@ -9,7 +9,16 @@ class TelemetryModel {
       `INSERT INTO telemetry_logs (machine_id, temperature, tool_wear, vibration, volt, rotate, pressure, recorded_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING id, machine_id AS "machineId", temperature, tool_wear AS "toolWear", vibration, volt, rotate, pressure, recorded_at AS "recordedAt", created_at AS "createdAt";`,
-      [machineId, temperature !== undefined ? temperature : null, toolWear !== undefined ? toolWear : null, vibration, volt || 0.0, rotate || 0.0, pressure || 0.0, recordedAt || new Date()]
+      [
+        machineId, 
+        temperature !== undefined ? temperature : null, 
+        toolWear !== undefined ? toolWear : null, 
+        vibration, 
+        volt !== undefined && volt !== null ? volt : null, 
+        rotate !== undefined && rotate !== null ? rotate : null, 
+        pressure !== undefined && pressure !== null ? pressure : null, 
+        recordedAt || new Date()
+      ]
     );
     
     const savedReading = result.rows[0];
@@ -88,6 +97,11 @@ class TelemetryModel {
          ON CONFLICT (id) DO NOTHING;`,
         [alertId, machineId, status, alertTitle, suggestedAction]
       );
+    }
+    // Run retention cleanup in background if configured
+    const retentionDays = parseInt(process.env.TELEMETRY_RETENTION_DAYS);
+    if (retentionDays > 0) {
+      this.cleanupOldData(retentionDays).catch(err => console.error('Retention error:', err));
     }
     
     return {
@@ -179,6 +193,37 @@ class TelemetryModel {
       total,
       totalPages: Math.ceil(total / parsedLimit)
     };
+  }
+
+  static async cleanupOldData(retentionDays) {
+    if (!retentionDays || retentionDays <= 0) return;
+    try {
+      // 1. Prune telemetry_logs
+      await db.query(
+        `DELETE FROM telemetry_logs 
+         WHERE recorded_at < NOW() - $1 * INTERVAL '1 day' 
+           AND recorded_at >= '2026-01-01T00:00:00Z';`,
+        [retentionDays]
+      );
+
+      // 2. Prune time_series_metrics
+      await db.query(
+        `DELETE FROM time_series_metrics 
+         WHERE timestamp < NOW() - $1 * INTERVAL '1 day' 
+           AND timestamp >= '2026-01-01T00:00:00Z';`,
+        [retentionDays]
+      );
+
+      // 3. Prune anomaly_events
+      await db.query(
+        `DELETE FROM anomaly_events 
+         WHERE timestamp < NOW() - $1 * INTERVAL '1 day' 
+           AND timestamp >= '2026-01-01T00:00:00Z';`,
+        [retentionDays]
+      );
+    } catch (err) {
+      console.error('Failed to run telemetry retention cleanup:', err);
+    }
   }
 }
 

@@ -629,6 +629,103 @@ class AnalyticsModel {
       totalPages: Math.ceil(total / limit)
     };
   }
+
+  static async getAnalyticsOverview() {
+    const machineStatsQuery = `
+      SELECT 
+        COUNT(*)::integer AS "totalMachines",
+        COUNT(CASE WHEN status_resolved = 'Healthy' THEN 1 END)::integer AS "healthyMachines",
+        COUNT(CASE WHEN status_resolved = 'Warning' THEN 1 END)::integer AS "warningMachines",
+        COUNT(CASE WHEN status_resolved = 'Critical' THEN 1 END)::integer AS "criticalMachines",
+        AVG(temp_resolved)::numeric(5,2) AS "averageTemperature"
+      FROM (
+        SELECT 
+          m.id,
+          COALESCE(t.temperature, m.temperature) AS temp_resolved,
+          CASE 
+              WHEN r.risk_level = 'High' THEN 'Critical'
+              WHEN r.risk_level = 'Medium' THEN 'Warning'
+              WHEN r.risk_level = 'Low' THEN 'Healthy'
+              ELSE m.status
+          END AS status_resolved
+        FROM machines m
+        LEFT JOIN LATERAL (
+            SELECT risk_level FROM risk_assessments 
+            WHERE machine_id = m.id 
+            ORDER BY assessed_at DESC LIMIT 1
+        ) r ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT temperature FROM telemetry_logs 
+            WHERE machine_id = m.id 
+            ORDER BY recorded_at DESC LIMIT 1
+        ) t ON TRUE
+      ) sub;
+    `;
+    const machineStatsRes = await db.query(machineStatsQuery);
+    const machineStats = machineStatsRes.rows[0] || {};
+
+    // 2. Get open alerts count (unacknowledged)
+    const alertsRes = await db.query('SELECT COUNT(*)::integer AS count FROM alerts WHERE acknowledged = FALSE;');
+    const openAlerts = alertsRes.rows[0]?.count || 0;
+
+    // 3. Get defects today (from latest seeded date)
+    const defectsRes = await db.query(
+      `SELECT COALESCE(SUM(quantity), 0)::integer AS count 
+       FROM defect_logs 
+       WHERE date = (SELECT COALESCE(MAX(date), CURRENT_DATE) FROM defect_logs);`
+    );
+    const defectsToday = defectsRes.rows[0]?.count || 0;
+
+    // 4. Get pending maintenance (health index < 80)
+    const maintRes = await db.query(`
+      SELECT COUNT(*)::integer AS count
+      FROM machines m
+      LEFT JOIN LATERAL (
+          SELECT health_index FROM machine_kpis 
+          WHERE machine_id = m.id 
+          ORDER BY calculated_at DESC LIMIT 1
+      ) k ON TRUE
+      WHERE COALESCE(k.health_index, 100) < 80;
+    `);
+    const pendingMaintenance = maintRes.rows[0]?.count || 0;
+
+    return {
+      totalMachines: machineStats.totalMachines || 0,
+      healthyMachines: machineStats.healthyMachines || 0,
+      warningMachines: machineStats.warningMachines || 0,
+      criticalMachines: machineStats.criticalMachines || 0,
+      openAlerts: openAlerts,
+      defectsToday: defectsToday,
+      pendingMaintenance: pendingMaintenance,
+      averageTemperature: machineStats.averageTemperature ? parseFloat(machineStats.averageTemperature) : null
+    };
+  }
+
+  static async getMaintenanceMonthlySummary() {
+    const query = `
+      SELECT 
+        EXTRACT(MONTH FROM date)::integer AS month_num,
+        TO_CHAR(date, 'Mon') AS month,
+        COUNT(*)::integer AS count
+      FROM maintenance_logs
+      GROUP BY month_num, month
+      ORDER BY month_num ASC;
+    `;
+    const res = await db.query(query);
+    
+    const monthsMap = {
+      Jan: 0, Feb: 0, Mar: 0, Apr: 0, May: 0, Jun: 0,
+      Jul: 0, Aug: 0, Sep: 0, Oct: 0, Nov: 0, Dec: 0
+    };
+    
+    res.rows.forEach(r => {
+      if (monthsMap[r.month] !== undefined) {
+        monthsMap[r.month] = r.count;
+      }
+    });
+    
+    return monthsMap;
+  }
 }
 
 module.exports = AnalyticsModel;

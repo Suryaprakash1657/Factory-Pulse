@@ -5,8 +5,8 @@ const AuthService = require('../services/auth.service');
  */
 const register = async (req, res, next) => {
   try {
-    const { name, email, password, role } = req.body;
-    const { user, token } = await AuthService.register({ name, email, password, role });
+    const { name, email, password } = req.body;
+    const { user, token } = await AuthService.register({ name, email, password, role: 'Operator' });
     
     // Set HTTP-only cookie containing the JWT token
     res.cookie('token', token, {
