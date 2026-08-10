@@ -5,10 +5,12 @@ const { pool } = require('../config/db');
 const resetDB = async () => {
   const schemaPath = path.join(__dirname, '../../database/schema.sql');
   const seedPath = path.join(__dirname, '../../database/seed.sql');
+  const migrationPath = path.join(__dirname, '../../database/migrations/001_azure_pdm_integration.sql');
 
   console.log('Reading database files...');
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
   const seedSql = fs.readFileSync(seedPath, 'utf8');
+  const migrationSql = fs.readFileSync(migrationPath, 'utf8');
 
   const client = await pool.connect();
   try {
@@ -19,6 +21,10 @@ const resetDB = async () => {
     console.log('Executing seed.sql...');
     await client.query(seedSql);
     console.log('✓ Database Seeding Complete');
+
+    console.log('Executing 001_azure_pdm_integration.sql migration...');
+    await client.query(migrationSql);
+    console.log('✓ Database Migrations Complete');
   } catch (error) {
     console.error('✗ Database Reset Failed:', error);
   } finally {

@@ -11,7 +11,8 @@ class SettingsModel {
         technicians: ["Alex Rivera", "Sarah Jenkins", "Mark Zhang", "Dave Vance", "Emma Watson"],
         defectTypes: ["Surface Roughness", "Dimensional Warping", "Flash Defect", "Surface Microcrack", "Sealing Tear", "Other"],
         serviceTypes: ["Scheduled", "Calibration", "Breakdown", "Audit"],
-        severities: ["Minor", "Major", "Critical"]
+        severities: ["Minor", "Major", "Critical"],
+        telemetrySimulatorEnabled: process.env.TELEMETRY_SIMULATOR_ENABLED !== 'false'
       };
     }
 
@@ -23,7 +24,8 @@ class SettingsModel {
       technicians: s.technicians,
       defectTypes: s.defect_types,
       serviceTypes: s.service_types,
-      severities: s.severities
+      severities: s.severities,
+      telemetrySimulatorEnabled: process.env.TELEMETRY_SIMULATOR_ENABLED !== 'false'
     };
   }
 
@@ -83,7 +85,8 @@ class SettingsModel {
       technicians: s.technicians,
       defectTypes: s.defect_types,
       serviceTypes: s.service_types,
-      severities: s.severities
+      severities: s.severities,
+      telemetrySimulatorEnabled: process.env.TELEMETRY_SIMULATOR_ENABLED !== 'false'
     };
   }
 }

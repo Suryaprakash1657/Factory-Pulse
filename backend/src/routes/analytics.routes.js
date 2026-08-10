@@ -21,7 +21,9 @@ const {
   getFailureSummary,
   getPaginatedFailures,
   getErrorSummary,
-  getPaginatedErrors
+  getPaginatedErrors,
+  getAnalyticsOverview,
+  getMaintenanceMonthlySummary
 } = require('../controllers/analytics.controller');
 
 const authMiddleware = require('../middleware/auth.middleware');
@@ -29,6 +31,10 @@ const validate = require('../middleware/validation.middleware');
 const { generalQueryRules, machineIdParamRules } = require('../validators/analytics.validator');
 
 const router = Router();
+
+// OVERVIEW ROUTE
+router.get('/overview', authMiddleware, getAnalyticsOverview);
+router.get('/maintenance/monthly', authMiddleware, getMaintenanceMonthlySummary);
 
 // A. KPI ROUTES
 router.get('/kpis/fleet', authMiddleware, getFleetKPISummary);

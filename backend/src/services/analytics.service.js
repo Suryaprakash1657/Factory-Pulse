@@ -191,6 +191,14 @@ class AnalyticsService {
       machineId: filters.machineId ? String(filters.machineId).trim() : null
     });
   }
+
+  static async getAnalyticsOverview() {
+    return AnalyticsModel.getAnalyticsOverview();
+  }
+
+  static async getMaintenanceMonthlySummary() {
+    return AnalyticsModel.getMaintenanceMonthlySummary();
+  }
 }
 
 module.exports = AnalyticsService;

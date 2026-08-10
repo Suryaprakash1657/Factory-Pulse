@@ -5,7 +5,12 @@ class MachineModel {
     const queryStr = `
       SELECT m.*, 
              COALESCE(k.health_index, m.health_score) AS health_score,
-             COALESCE(r.risk_level, m.status) AS status,
+             CASE 
+                 WHEN r.risk_level = 'High' THEN 'Critical'
+                 WHEN r.risk_level = 'Medium' THEN 'Warning'
+                 WHEN r.risk_level = 'Low' THEN 'Healthy'
+                 ELSE m.status
+             END AS status,
              COALESCE(r.failure_probability, 0.0) AS failure_probability,
              COALESCE(t.volt, 0.0) AS volt,
              COALESCE(t.rotate, 0.0) AS rotate,
@@ -82,7 +87,12 @@ class MachineModel {
     const queryStr = `
       SELECT m.*, 
              COALESCE(k.health_index, m.health_score) AS health_score,
-             COALESCE(r.risk_level, m.status) AS status,
+             CASE 
+                 WHEN r.risk_level = 'High' THEN 'Critical'
+                 WHEN r.risk_level = 'Medium' THEN 'Warning'
+                 WHEN r.risk_level = 'Low' THEN 'Healthy'
+                 ELSE m.status
+             END AS status,
              COALESCE(r.failure_probability, 0.0) AS failure_probability,
              COALESCE(t.volt, 0.0) AS volt,
              COALESCE(t.rotate, 0.0) AS rotate,
@@ -226,9 +236,17 @@ class MachineModel {
     }
 
     if (status && status !== 'All') {
-      whereClauses.push(`COALESCE(r.risk_level, m.status) = $${paramIndex}`);
-      params.push(status);
-      paramIndex++;
+      if (status === 'Critical') {
+        whereClauses.push(`COALESCE(r.risk_level, m.status) IN ('High', 'Critical')`);
+      } else if (status === 'Warning') {
+        whereClauses.push(`COALESCE(r.risk_level, m.status) IN ('Medium', 'Warning')`);
+      } else if (status === 'Healthy') {
+        whereClauses.push(`COALESCE(r.risk_level, m.status) IN ('Low', 'Healthy')`);
+      } else {
+        whereClauses.push(`COALESCE(r.risk_level, m.status) = $${paramIndex}`);
+        params.push(status);
+        paramIndex++;
+      }
     }
 
     const whereStr = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
@@ -237,7 +255,7 @@ class MachineModel {
       id: 'm.id',
       name: 'm.name',
       type: 'm.type',
-      status: 'COALESCE(r.risk_level, m.status)',
+      status: `CASE WHEN COALESCE(r.risk_level, m.status) IN ('High', 'Critical') THEN 3 WHEN COALESCE(r.risk_level, m.status) IN ('Medium', 'Warning') THEN 2 ELSE 1 END`,
       healthScore: 'COALESCE(k.health_index, m.health_score)',
       health_score: 'COALESCE(k.health_index, m.health_score)'
     };
@@ -267,7 +285,13 @@ class MachineModel {
     const dataQuery = `
       SELECT m.id, m.name, m.type, m.model, m.installation_date AS "installationDate",
              m.temperature, m.tool_wear AS "toolWear", COALESCE(t.vibration, m.vibration) AS vibration, m.last_maintenance AS "lastMaintenance",
-             COALESCE(k.health_index, m.health_score) AS "healthScore", COALESCE(r.risk_level, m.status) AS status,
+             COALESCE(k.health_index, m.health_score) AS "healthScore", 
+             CASE 
+                 WHEN r.risk_level = 'High' THEN 'Critical'
+                 WHEN r.risk_level = 'Medium' THEN 'Warning'
+                 WHEN r.risk_level = 'Low' THEN 'Healthy'
+                 ELSE m.status
+             END AS status,
              COALESCE(r.failure_probability, 0.0) AS "failureProbability",
              COALESCE(t.volt, 0.0) AS volt, COALESCE(t.rotate, 0.0) AS rotate, COALESCE(t.pressure, 0.0) AS pressure,
              m.location, m.manufacturer, m.created_at, m.updated_at

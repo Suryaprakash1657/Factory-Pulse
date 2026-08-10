@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "db:import": "node src/utils/import-csv.js",
+    "db:import": "node src/utils/import-azure-csv.js",
     "test": "node test/analytics.test.js"
   },
   "keywords": [],

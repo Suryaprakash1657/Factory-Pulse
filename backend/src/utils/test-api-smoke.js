@@ -208,8 +208,8 @@ const runSmokeTests = async () => {
     // ==========================================
     console.log('\n--- Time-Series Endpoints ---');
     await testEndpoint('Combined Time-Series', 'GET', '/analytics/timeseries/1?page=1&limit=5', 200, (res) => {
-      if (res.limit !== 5 || !Array.isArray(res.data) || res.total !== 8761) {
-        return `Expected total time series 8761, got ${res.total}`;
+      if (res.limit !== 5 || !Array.isArray(res.data) || res.total < 8761) {
+        return `Expected total time series >= 8761, got ${res.total}`;
       }
       return null;
     });
