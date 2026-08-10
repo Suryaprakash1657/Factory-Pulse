@@ -59,9 +59,10 @@ test.before(async () => {
   console.log(`Test server running on port ${port}`);
 
   // Authenticate admin user
+  const testPassword = process.env.TEST_USER_PASSWORD || 'Pulse123!';
   const payload = JSON.stringify({
     email: 'admin@factorypulse.com',
-    password: 'Pulse123!'
+    password: testPassword
   });
   const options = {
     hostname: 'localhost',

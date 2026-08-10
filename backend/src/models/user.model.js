@@ -33,6 +33,31 @@ class UserModel {
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
+
+  static async findAll() {
+    const result = await db.query(
+      `SELECT id, name, email, role, created_at AS "createdAt", updated_at AS "updatedAt" 
+       FROM users 
+       ORDER BY id ASC;`
+    );
+    return result.rows;
+  }
+
+  static async updateRole(id, role) {
+    const result = await db.query(
+      `UPDATE users 
+       SET role = $1, updated_at = CURRENT_TIMESTAMP 
+       WHERE id = $2 
+       RETURNING id, name, email, role, created_at AS "createdAt", updated_at AS "updatedAt";`,
+      [role, id]
+    );
+    if (result.rows.length === 0) {
+      const error = new Error('User not found');
+      error.statusCode = 404;
+      throw error;
+    }
+    return result.rows[0];
+  }
 }
 
 module.exports = UserModel;

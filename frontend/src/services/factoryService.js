@@ -106,3 +106,14 @@ export const getTelemetryLogs = async (params = {}) => {
   const response = await api.get('/telemetry', { params });
   return response.data;
 };
+
+// --- User Management APIs (Admin only) ---
+export const getAllUsers = async () => {
+  const response = await api.get('/users');
+  return response.data.data;
+};
+
+export const updateUserRole = async (id, role) => {
+  const response = await api.put(`/users/${id}/role`, { role });
+  return response.data.data;
+};

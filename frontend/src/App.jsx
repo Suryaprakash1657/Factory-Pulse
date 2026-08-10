@@ -547,6 +547,17 @@ export default function App() {
             onViewDetails={handleViewDetails}
           />
         );
+      case 'users':
+        if (currentUser?.role !== 'Admin') {
+          // Prevent non-admin access and return to dashboard
+          setTimeout(() => setCurrentPage('dashboard'), 0);
+          return null;
+        }
+        return (
+          <UserManagement 
+            currentUser={currentUser}
+          />
+        );
       case 'settings':
         return (
           <Settings 
