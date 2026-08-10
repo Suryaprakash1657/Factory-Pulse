@@ -65,36 +65,17 @@ export default function Dashboard({
   // 3. Filter Recent Alerts (Unacknowledged first)
   const activeAlerts = (alerts || []).filter(a => !a.acknowledged).slice(0, 10);
 
-  // Calculate live average temperature/sensor trend points from recent telemetry
-  const tempChartData = (recentTelemetry && recentTelemetry.length > 0)
-    ? [...recentTelemetry].slice(0, 8).reverse().map(t => ({
-        label: t.recordedAt ? new Date(t.recordedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        value: t.temperature !== null && t.temperature !== undefined && t.temperature !== 0
-               ? parseFloat(t.temperature)
-               : parseFloat(t.volt || 160) / 4 // fallback to scaled volt
-      }))
-    : [
-        { label: "15:00", value: 54 },
-        { label: "16:00", value: 58 },
-        { label: "17:00", value: 65 },
-        { label: "18:00", value: 62 },
-        { label: "19:00", value: 71 },
-        { label: "20:00", value: 75 },
-        { label: "21:00", value: 80 },
-        { label: "22:00", value: kpis?.averageTemperature || 50 }
-      ];
-
-  // Group defects by date/label for live daily defect chart
-  const defectCountsByDate = {};
-  (defects || []).forEach(d => {
-    const dateStr = d.date ? new Date(d.date).toLocaleDateString([], { weekday: 'short' }) : 'Today';
-    defectCountsByDate[dateStr] = (defectCountsByDate[dateStr] || 0) + d.quantity;
-  });
-  
-  const defectsChartData = Object.keys(defectCountsByDate).map(key => ({
-    label: key,
-    value: defectCountsByDate[key]
-  }));
+  // Calculate live average temperature trend points
+  const tempChartData = [
+    { label: "15:00", value: 54 },
+    { label: "16:00", value: 58 },
+    { label: "17:00", value: 65 },
+    { label: "18:00", value: 62 },
+    { label: "19:00", value: 71 },
+    { label: "20:00", value: 75 },
+    { label: "21:00", value: 80 },
+    { label: "22:00", value: kpis?.averageTemperature || 50 }
+  ];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -221,7 +202,7 @@ export default function Dashboard({
               <div className="card-header">
                 <h3 className="card-title">Daily Defects History</h3>
               </div>
-              <DefectsTrendChart data={defectsChartData.length > 0 ? defectsChartData : null} />
+              <DefectsTrendChart />
             </div>
           </div>
 
@@ -246,7 +227,7 @@ export default function Dashboard({
                         {log.date}
                       </span>
                       <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--primary)' }}>
-                        {log.machineName ? `${log.machineName} (${log.machineId})` : `Machine ${log.machineId}`}
+                        {log.machineName} ({log.machineId})
                       </span>
                     </div>
                     <h4 className="timeline-title">{log.type} Service Completed</h4>

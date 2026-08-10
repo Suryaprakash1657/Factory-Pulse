@@ -350,6 +350,16 @@ export default function SignUp({
               required
             />
 
+            <Dropdown 
+              id="signup-role"
+              label="Operator Title / Role"
+              icon={Briefcase}
+              options={roleOptions}
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              disabled={isLoading}
+            />
+
             <PasswordField 
               id="signup-password"
               label="Password"
