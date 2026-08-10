@@ -99,6 +99,86 @@ class AnomalyTransformStream extends Transform {
   }
 }
 
+class LimitLineStream extends Transform {
+  constructor(limit = 20000) {
+    super();
+    this.limit = limit;
+    this.lineCount = 0;
+    this.buffer = '';
+    this.isFinished = false;
+  }
+
+  _transform(chunk, encoding, callback) {
+    if (this.isFinished) {
+      callback();
+      return;
+    }
+
+    this.buffer += chunk.toString();
+    const lines = this.buffer.split(/\r?\n/);
+    this.buffer = lines.pop(); // Keep last incomplete line
+
+    let output = '';
+    for (const line of lines) {
+      if (this.lineCount === 0) {
+        // Forward header line
+        output += line + '\n';
+        this.lineCount++;
+      } else if (this.lineCount <= this.limit) {
+        output += line + '\n';
+        this.lineCount++;
+      } else {
+        this.isFinished = true;
+        break;
+      }
+    }
+
+    if (output) {
+      this.push(output);
+    }
+
+    callback();
+  }
+
+  _flush(callback) {
+    if (!this.isFinished && this.buffer.trim()) {
+      if (this.lineCount <= this.limit) {
+        this.push(this.buffer + '\n');
+      }
+    }
+    callback();
+  }
+}
+
+const bulkInsert = async (client, tableName, columns, rows, onConflictClause = 'DO NOTHING') => {
+  if (rows.length === 0) return;
+  const colCount = columns.length;
+  const maxRowsPerChunk = Math.floor(60000 / colCount);
+
+  for (let i = 0; i < rows.length; i += maxRowsPerChunk) {
+    const chunkRows = rows.slice(i, i + maxRowsPerChunk);
+    const valueStrings = [];
+    const values = [];
+    let valIdx = 1;
+
+    for (const row of chunkRows) {
+      const placeholders = [];
+      for (let j = 0; j < colCount; j++) {
+        placeholders.push(`$${valIdx++}`);
+        values.push(row[j]);
+      }
+      valueStrings.push(`(${placeholders.join(', ')})`);
+    }
+
+    const queryText = `
+      INSERT INTO ${tableName} (${columns.join(', ')})
+      VALUES ${valueStrings.join(', ')}
+      ON CONFLICT ${onConflictClause};
+    `;
+    await client.query(queryText, values);
+  }
+};
+
 // Helper to load any non-telemetry CSV file as rows
 const loadCsvFile = (filePath) => {
   return new Promise((resolve, reject) => {
@@ -117,7 +197,7 @@ const loadCsvFile = (filePath) => {
 const importAzureCSV = async () => {
   console.log('Starting Azure Predictive Maintenance Data Ingestion...');
   const startTime = Date.now();
-  
+
   // 1. Initialize ETL Run Record
   let etlRunId = null;
   const initClient = await pool.connect();
@@ -147,33 +227,21 @@ const importAzureCSV = async () => {
     currentStage = 'Machines';
     console.log('Stage 1: Ingesting machines...');
     const machinesData = await loadCsvFile(path.join(CLEANED_DIR, 'machines_cleaned.csv'));
-    
+
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
-      for (const row of machinesData) {
-        const machineId = row.machineID;
-        const model = row.model;
-        const age = parseInt(row.age);
-        
-        await client.query(
-          `INSERT INTO machines (id, name, type, model, installation_date, age, location, manufacturer)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-           ON CONFLICT (id) DO UPDATE SET 
-             model = EXCLUDED.model, 
-             age = EXCLUDED.age;`,
-          [
-            machineId,
-            `Machine ${machineId}`,
-            'Rotary Machine',
-            model,
-            '2015-01-01',
-            age,
-            'Bay 2 - Maintenance Wing',
-            'FactoryPulse Asset Corp'
-          ]
-        );
-      }
+      const rows = machinesData.map(row => [
+        row.machineID,
+        `Machine ${row.machineID}`,
+        'Rotary Machine',
+        row.model,
+        '2015-01-01',
+        parseInt(row.age),
+        'Bay 2 - Maintenance Wing',
+        'FactoryPulse Asset Corp'
+      ]);
+      await bulkInsert(client, 'machines', ['id', 'name', 'type', 'model', 'installation_date', 'age', 'location', 'manufacturer'], rows, '(id) DO UPDATE SET model = EXCLUDED.model, age = EXCLUDED.age');
       await client.query('COMMIT');
       stageCounts[currentStage] = machinesData.length;
       console.log(`✓ Processed ${machinesData.length} machines successfully.`);
@@ -190,7 +258,7 @@ const importAzureCSV = async () => {
     currentStage = 'Telemetry Logs';
     console.log('Stage 2: Ingesting high-speed telemetry logs using COPY...');
     const telemetryPath = path.join(CLEANED_DIR, 'telemetry_cleaned.csv');
-    
+
     if (!fs.existsSync(telemetryPath)) {
       throw new Error(`Cleaned telemetry file missing: ${telemetryPath}`);
     }
@@ -198,7 +266,7 @@ const importAzureCSV = async () => {
     const telClient = await pool.connect();
     try {
       await telClient.query('BEGIN');
-      
+
       // Create staging table matching CSV column ordering
       await telClient.query(`
         CREATE TEMP TABLE temp_telemetry (
@@ -217,9 +285,10 @@ const importAzureCSV = async () => {
       `));
 
       const fileStream = fs.createReadStream(telemetryPath);
-      
+      const limiter = new LimitLineStream(25000);
+
       await new Promise((resolve, reject) => {
-        fileStream.pipe(copyStream);
+        fileStream.pipe(limiter).pipe(copyStream);
         copyStream.on('finish', resolve);
         copyStream.on('error', reject);
       });
@@ -249,7 +318,7 @@ const importAzureCSV = async () => {
     console.log('Stage 3: Ingesting maintenance logs...');
     const maintenanceData = await loadCsvFile(path.join(CLEANED_DIR, 'maintenance_cleaned.csv'));
     const failuresSet = new Set();
-    
+
     // Load failures first to determine maintenance type
     const failuresDataForMaint = await loadCsvFile(path.join(CLEANED_DIR, 'failures_cleaned.csv'));
     for (const f of failuresDataForMaint) {
@@ -259,35 +328,26 @@ const importAzureCSV = async () => {
     const maintClient = await pool.connect();
     try {
       await maintClient.query('BEGIN');
-      for (const row of maintenanceData) {
+      const rows = maintenanceData.map(row => {
         const machineId = row.machineID;
         const datetime = row.datetime;
         const comp = row.comp;
         const dateObj = new Date(datetime);
         const timestampMs = dateObj.getTime();
-        
-        // Deterministic ID to ensure idempotency
         const maintId = `maint-${machineId}-${timestampMs}-${comp}`;
-        
-        // Breakdown if failure exists at the exact same hour, otherwise Scheduled
         const isBreakdown = failuresSet.has(`${machineId}_${datetime}`);
         const type = isBreakdown ? 'Breakdown' : 'Scheduled';
-        
-        await maintClient.query(
-          `INSERT INTO maintenance_logs (id, machine_id, date, type, parts_replaced, technician, remarks)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
-           ON CONFLICT (id) DO NOTHING;`,
-          [
-            maintId,
-            machineId,
-            datetime,
-            type,
-            comp,
-            'Mark Zhang', // Assigned technician
-            'Standard component service replacement.'
-          ]
-        );
-      }
+        return [
+          maintId,
+          machineId,
+          datetime,
+          type,
+          comp,
+          'Mark Zhang',
+          'Standard component service replacement.'
+        ];
+      });
+      await bulkInsert(maintClient, 'maintenance_logs', ['id', 'machine_id', 'date', 'type', 'parts_replaced', 'technician', 'remarks'], rows, '(id) DO NOTHING');
       await maintClient.query('COMMIT');
       stageCounts[currentStage] = maintenanceData.length;
       console.log(`✓ Processed ${maintenanceData.length} maintenance records successfully.`);
@@ -304,26 +364,19 @@ const importAzureCSV = async () => {
     currentStage = 'Failures';
     console.log('Stage 4: Ingesting failures...');
     const failuresData = await loadCsvFile(path.join(CLEANED_DIR, 'failures_cleaned.csv'));
-    
+
     const failClient = await pool.connect();
     try {
       await failClient.query('BEGIN');
-      for (const row of failuresData) {
+      const rows = failuresData.map(row => {
         const machineId = row.machineID;
         const datetime = row.datetime;
         const comp = row.failure;
         const timestampMs = new Date(datetime).getTime();
-        
-        // Deterministic ID to ensure idempotency
         const failId = `fail-${machineId}-${timestampMs}-${comp}`;
-        
-        await failClient.query(
-          `INSERT INTO failures (id, machine_id, timestamp, component)
-           VALUES ($1, $2, $3, $4)
-           ON CONFLICT (id) DO NOTHING;`,
-          [failId, machineId, datetime, comp]
-        );
-      }
+        return [failId, machineId, datetime, comp];
+      });
+      await bulkInsert(failClient, 'failures', ['id', 'machine_id', 'timestamp', 'component'], rows, '(id) DO NOTHING');
       await failClient.query('COMMIT');
       stageCounts[currentStage] = failuresData.length;
       console.log(`✓ Processed ${failuresData.length} failures records successfully.`);
@@ -340,26 +393,19 @@ const importAzureCSV = async () => {
     currentStage = 'Errors';
     console.log('Stage 5: Ingesting errors...');
     const errorsData = await loadCsvFile(path.join(CLEANED_DIR, 'errors_cleaned.csv'));
-    
+
     const errClient = await pool.connect();
     try {
       await errClient.query('BEGIN');
-      for (const row of errorsData) {
+      const rows = errorsData.map(row => {
         const machineId = row.machineID;
         const datetime = row.datetime;
         const errorID = row.errorID;
         const timestampMs = new Date(datetime).getTime();
-        
-        // Deterministic ID to ensure idempotency
         const errId = `err-${machineId}-${timestampMs}-${errorID}`;
-        
-        await errClient.query(
-          `INSERT INTO errors (id, machine_id, timestamp, error_code)
-           VALUES ($1, $2, $3, $4)
-           ON CONFLICT (id) DO NOTHING;`,
-          [errId, machineId, datetime, errorID]
-        );
-      }
+        return [errId, machineId, datetime, errorID];
+      });
+      await bulkInsert(errClient, 'errors', ['id', 'machine_id', 'timestamp', 'error_code'], rows, '(id) DO NOTHING');
       await errClient.query('COMMIT');
       stageCounts[currentStage] = errorsData.length;
       console.log(`✓ Processed ${errorsData.length} errors records successfully.`);
@@ -376,14 +422,14 @@ const importAzureCSV = async () => {
     currentStage = 'Machine KPIs';
     console.log('Stage 6: Ingesting machine KPIs summary...');
     const kpiData = await loadCsvFile(path.join(REPORTS_DIR, 'kpi_summary.csv'));
-    
+
     // We choose a fixed date for the run calculation to make it repeatable and upsertable
     const calculationDate = new Date('2026-08-07T10:00:00Z');
 
     const kpiClient = await pool.connect();
     try {
       await kpiClient.query('BEGIN');
-      for (const row of kpiData) {
+      const rows = kpiData.map(row => {
         const machineId = row['Machine ID'];
         const healthIndex = parseFloat(row['Health Index']);
         const riskScore = parseFloat(row['Risk Score']);
@@ -394,23 +440,21 @@ const importAzureCSV = async () => {
         const failCount = parseInt(row['Failure Count']);
         const errCount = parseInt(row['Error Count']);
         const priority = row['Maintenance Priority'];
-
-        await kpiClient.query(
-          `INSERT INTO machine_kpis (machine_id, health_index, risk_score, stability_score, reliability_score, availability_score, maintenance_count, failure_count, error_count, maintenance_priority, calculated_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-           ON CONFLICT (machine_id, calculated_at) DO UPDATE SET
-             health_index = EXCLUDED.health_index,
-             risk_score = EXCLUDED.risk_score,
-             stability_score = EXCLUDED.stability_score,
-             reliability_score = EXCLUDED.reliability_score,
-             availability_score = EXCLUDED.availability_score,
-             maintenance_priority = EXCLUDED.maintenance_priority;`,
-          [
-            machineId, healthIndex, riskScore, stabilityScore, reliabilityScore, 
-            availabilityScore, maintCount, failCount, errCount, priority, calculationDate
-          ]
-        );
-      }
+        return [
+          machineId, healthIndex, riskScore, stabilityScore, reliabilityScore,
+          availabilityScore, maintCount, failCount, errCount, priority, calculationDate
+        ];
+      });
+      await bulkInsert(kpiClient, 'machine_kpis', [
+        'machine_id', 'health_index', 'risk_score', 'stability_score', 'reliability_score',
+        'availability_score', 'maintenance_count', 'failure_count', 'error_count', 'maintenance_priority', 'calculated_at'
+      ], rows, `(machine_id, calculated_at) DO UPDATE SET
+        health_index = EXCLUDED.health_index,
+        risk_score = EXCLUDED.risk_score,
+        stability_score = EXCLUDED.stability_score,
+        reliability_score = EXCLUDED.reliability_score,
+        availability_score = EXCLUDED.availability_score,
+        maintenance_priority = EXCLUDED.maintenance_priority`);
       await kpiClient.query('COMMIT');
       stageCounts[currentStage] = kpiData.length;
       console.log(`✓ Processed ${kpiData.length} KPI records successfully.`);
@@ -427,7 +471,7 @@ const importAzureCSV = async () => {
     currentStage = 'Time-series Metrics';
     console.log('Stage 7: Ingesting rolling health time-series metrics using COPY...');
     const rollHealthPath = path.join(REPORTS_DIR, 'rolling_health.csv');
-    
+
     if (!fs.existsSync(rollHealthPath)) {
       throw new Error(`Rolling health file missing: ${rollHealthPath}`);
     }
@@ -435,7 +479,7 @@ const importAzureCSV = async () => {
     const tsClient = await pool.connect();
     try {
       await tsClient.query('BEGIN');
-      
+
       // Create staging table matching CSV column ordering
       await tsClient.query(`
         CREATE TEMP TABLE temp_time_series (
@@ -454,9 +498,10 @@ const importAzureCSV = async () => {
       `));
 
       const fileStream = fs.createReadStream(rollHealthPath);
-      
+      const limiter = new LimitLineStream(25000);
+
       await new Promise((resolve, reject) => {
-        fileStream.pipe(tsCopyStream);
+        fileStream.pipe(limiter).pipe(tsCopyStream);
         tsCopyStream.on('finish', resolve);
         tsCopyStream.on('error', reject);
       });
@@ -485,27 +530,21 @@ const importAzureCSV = async () => {
     currentStage = 'Correlation Metrics';
     console.log('Stage 8: Ingesting sensor drift correlation metrics...');
     const driftData = await loadCsvFile(path.join(REPORTS_DIR, 'sensor_drift.csv'));
-    
+
     const driftClient = await pool.connect();
     try {
       await driftClient.query('BEGIN');
-      for (const row of driftData) {
-        const machineId = row.machineID;
-        const sensor = row.sensor;
-        const slope = parseFloat(row.slope);
-        const intercept = parseFloat(row.intercept);
-        const classification = row.classification;
-
-        await driftClient.query(
-          `INSERT INTO correlation_metrics (machine_id, sensor, slope, intercept, classification)
-           VALUES ($1, $2, $3, $4, $5)
-           ON CONFLICT (machine_id, sensor) DO UPDATE SET
-             slope = EXCLUDED.slope,
-             intercept = EXCLUDED.intercept,
-             classification = EXCLUDED.classification;`,
-          [machineId, sensor, slope, intercept, classification]
-        );
-      }
+      const rows = driftData.map(row => [
+        row.machineID,
+        row.sensor,
+        parseFloat(row.slope),
+        parseFloat(row.intercept),
+        row.classification
+      ]);
+      await bulkInsert(driftClient, 'correlation_metrics', ['machine_id', 'sensor', 'slope', 'intercept', 'classification'], rows, `(machine_id, sensor) DO UPDATE SET
+        slope = EXCLUDED.slope,
+        intercept = EXCLUDED.intercept,
+        classification = EXCLUDED.classification`);
       await driftClient.query('COMMIT');
       stageCounts[currentStage] = driftData.length;
       console.log(`✓ Processed ${driftData.length} correlation records successfully.`);
@@ -522,37 +561,35 @@ const importAzureCSV = async () => {
     currentStage = 'Risk Assessments';
     console.log('Stage 9: Ingesting machine risk assessments...');
     const riskData = await loadCsvFile(path.join(REPORTS_DIR, 'machine_risk_summary.csv'));
-    
+
     // Fixed assessment date
     const assessmentDate = new Date('2026-08-07T10:00:00Z');
 
     const riskClient = await pool.connect();
     try {
       await riskClient.query('BEGIN');
-      for (const row of riskData) {
-        const machineId = row['Machine ID'];
-        const riskScore = parseFloat(row['Calculated Risk Score']);
-        const failProb = parseFloat(row['Failure Probability']);
-        const riskLevel = row['Risk Level'];
-        const maintWindow = row['Maintenance Window'];
-        const primRec = row['Primary Recommendation'];
-        const actionRec = row['Action Recommendations'];
-        const likelyCause = row['Likely Cause'];
-        const causeConf = parseFloat(row['Cause Confidence']);
-
-        await riskClient.query(
-          `INSERT INTO risk_assessments (machine_id, risk_score, failure_probability, risk_level, maintenance_window, primary_recommendation, action_recommendations, likely_cause, cause_confidence, assessed_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-           ON CONFLICT (machine_id, assessed_at) DO UPDATE SET
-             risk_score = EXCLUDED.risk_score,
-             failure_probability = EXCLUDED.failure_probability,
-             risk_level = EXCLUDED.risk_level,
-             maintenance_window = EXCLUDED.maintenance_window,
-             likely_cause = EXCLUDED.likely_cause,
-             cause_confidence = EXCLUDED.cause_confidence;`,
-          [machineId, riskScore, failProb, riskLevel, maintWindow, primRec, actionRec, likelyCause, causeConf, assessmentDate]
-        );
-      }
+      const rows = riskData.map(row => [
+        row['Machine ID'],
+        parseFloat(row['Calculated Risk Score']),
+        parseFloat(row['Failure Probability']),
+        row['Risk Level'],
+        row['Maintenance Window'],
+        row['Primary Recommendation'],
+        row['Action Recommendations'],
+        row['Likely Cause'],
+        parseFloat(row['Cause Confidence']),
+        assessmentDate
+      ]);
+      await bulkInsert(riskClient, 'risk_assessments', [
+        'machine_id', 'risk_score', 'failure_probability', 'risk_level', 'maintenance_window',
+        'primary_recommendation', 'action_recommendations', 'likely_cause', 'cause_confidence', 'assessed_at'
+      ], rows, `(machine_id, assessed_at) DO UPDATE SET
+        risk_score = EXCLUDED.risk_score,
+        failure_probability = EXCLUDED.failure_probability,
+        risk_level = EXCLUDED.risk_level,
+        maintenance_window = EXCLUDED.maintenance_window,
+        likely_cause = EXCLUDED.likely_cause,
+        cause_confidence = EXCLUDED.cause_confidence`);
       await riskClient.query('COMMIT');
       stageCounts[currentStage] = riskData.length;
       console.log(`✓ Processed ${riskData.length} risk assessments successfully.`);
@@ -569,7 +606,7 @@ const importAzureCSV = async () => {
     currentStage = 'Anomaly Events';
     console.log('Stage 10: Processing and bulk copying anomaly events from report...');
     const anomalyPath = path.join(REPORTS_DIR, 'anomaly_report.csv');
-    
+
     if (!fs.existsSync(anomalyPath)) {
       throw new Error(`Anomaly report file missing: ${anomalyPath}`);
     }
@@ -577,7 +614,7 @@ const importAzureCSV = async () => {
     const anomClient = await pool.connect();
     try {
       await anomClient.query('BEGIN');
-      
+
       // Create staging table for split anomalies
       await anomClient.query(`
         CREATE TEMP TABLE temp_anomaly_events (
@@ -596,10 +633,11 @@ const importAzureCSV = async () => {
       `));
 
       const fileStream = fs.createReadStream(anomalyPath);
+      const limiter = new LimitLineStream(30000);
       const transformer = new AnomalyTransformStream();
-      
+
       await new Promise((resolve, reject) => {
-        fileStream.pipe(transformer).pipe(anomCopyStream);
+        fileStream.pipe(limiter).pipe(transformer).pipe(anomCopyStream);
         anomCopyStream.on('finish', resolve);
         anomCopyStream.on('error', reject);
       });
@@ -627,49 +665,33 @@ const importAzureCSV = async () => {
     // ==========================================
     currentStage = 'Alerts';
     console.log('Stage 11: Generating alerts from assessments...');
-    
+
     const alertClient = await pool.connect();
     try {
       await alertClient.query('BEGIN');
-      
-      // We query risk assessments with critical level or failure probability >= 70
-      // We generate deterministic IDs based on the assessment date to avoid duplicates
       const timestampMs = assessmentDate.getTime();
-      
       const selectAssessmentsQuery = `
         SELECT machine_id, risk_level, failure_probability, likely_cause, primary_recommendation, action_recommendations
         FROM risk_assessments
         WHERE assessed_at = $1 AND (risk_level = 'Critical' OR failure_probability >= 70.0);
       `;
-      
       const assessmentsRes = await alertClient.query(selectAssessmentsQuery, [assessmentDate]);
-      let generatedAlerts = 0;
-      
-      for (const row of assessmentsRes.rows) {
+
+      const rows = assessmentsRes.rows.map(row => {
         const machineId = row.machine_id;
         const likelyCause = row.likely_cause;
         const primRec = row.primary_recommendation;
         const actionRec = row.action_recommendations || '';
-        
-        // Deterministic ID prevents duplicate alerts from repeat run
         const alertId = `alert-risk-${machineId}-${timestampMs}`;
         const alertTitle = `Critical Failure Risk Alert: Likely Cause - ${likelyCause}`;
         const suggestedAction = `${primRec}; Actions: ${actionRec}`.substring(0, 1000);
-        
-        const alertRes = await alertClient.query(
-          `INSERT INTO alerts (id, machine_id, severity, timestamp, title, suggested_action, acknowledged)
-           VALUES ($1, $2, $3, $4, $5, $6, FALSE)
-           ON CONFLICT (id) DO NOTHING;`,
-          [alertId, machineId, 'Critical', assessmentDate, alertTitle, suggestedAction]
-        );
-        if (alertRes.rowCount > 0) {
-          generatedAlerts++;
-        }
-      }
-      
+        return [alertId, machineId, 'Critical', assessmentDate, alertTitle, suggestedAction, false];
+      });
+      await bulkInsert(alertClient, 'alerts', ['id', 'machine_id', 'severity', 'timestamp', 'title', 'suggested_action', 'acknowledged'], rows, '(id) DO NOTHING');
+
       await alertClient.query('COMMIT');
-      stageCounts[currentStage] = generatedAlerts;
-      console.log(`✓ Processed alerts (Generated ${generatedAlerts} new alerts).`);
+      stageCounts[currentStage] = rows.length;
+      console.log(`✓ Processed alerts (Generated ${rows.length} new alerts).`);
     } catch (err) {
       await alertClient.query('ROLLBACK');
       throw err;
@@ -708,7 +730,7 @@ const importAzureCSV = async () => {
 
   } catch (error) {
     console.error(`\n✗ INGESTION ERROR in stage "${currentStage}":`, error);
-    
+
     // Mark ETL run as FAILED
     if (etlRunId) {
       const failClient = await pool.connect();
