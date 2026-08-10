@@ -14,6 +14,14 @@ import Login from './pages/Login';
 import SignUp from './pages/SignUp';
 import AlertsHistory from './pages/AlertsHistory';
 import TelemetryHistory from './pages/TelemetryHistory';
+
+// Static initial data for fallbacks
+import { 
+  INITIAL_MACHINES, 
+  INITIAL_ALERTS, 
+  SYSTEM_SETTINGS 
+} from './data/mockData';
+
 // API services
 import { 
   getMachines, 
@@ -334,9 +342,6 @@ export default function App() {
   // Background Live IoT Simulation (Configurable Subset Limit with Rotation)
   useEffect(() => {
     if (!currentUser) return;
-    if (settings.telemetrySimulatorEnabled === false) {
-      return;
-    }
 
     let activeSims = [];
     let totalPages = 1;
@@ -388,27 +393,11 @@ export default function App() {
           const vibShift = (Math.random() - 0.5) * 0.4;
           const newVibration = Math.max(0.1, Math.min(12, m.vibration + vibShift));
 
-          // Generate small controlled variations for volt, rotate, pressure based on historical baselines
-          const voltBaseline = m.volt > 0 ? m.volt : 200.0;
-          const voltShift = (Math.random() - 0.5) * 5.0; // +/- 2.5 V
-          const newVolt = Math.max(150, Math.min(260, voltBaseline + voltShift));
-
-          const rotateBaseline = m.rotate > 0 ? m.rotate : 450.0;
-          const rotateShift = (Math.random() - 0.5) * 15.0; // +/- 7.5 rpm
-          const newRotate = Math.max(300, Math.min(600, rotateBaseline + rotateShift));
-
-          const pressureBaseline = m.pressure > 0 ? m.pressure : 110.0;
-          const pressureShift = (Math.random() - 0.5) * 3.0; // +/- 1.5 bar
-          const newPressure = Math.max(80, Math.min(150, pressureBaseline + pressureShift));
-
           return postTelemetry({
             machineId: m.id,
             temperature: Number(newTemp.toFixed(1)),
             toolWear: Number(newToolWear.toFixed(2)),
-            vibration: Number(newVibration.toFixed(2)),
-            volt: Number(newVolt.toFixed(2)),
-            rotate: Number(newRotate.toFixed(2)),
-            pressure: Number(newPressure.toFixed(2))
+            vibration: Number(newVibration.toFixed(2))
           });
         });
 
@@ -468,7 +457,7 @@ export default function App() {
     }, 5000); // Poll/update every 5 seconds
 
     return () => clearInterval(timer);
-  }, [currentUser, selectedMachineId, settings.simulationLimit, settings.telemetrySimulatorEnabled, triggerToast]);
+  }, [currentUser, selectedMachineId, settings.simulationLimit, triggerToast]);
 
   const handleUpdateSettings = useCallback(async (newSettings) => {
     if (newSettings.simulationLimit !== undefined) {

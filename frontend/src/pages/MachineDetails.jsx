@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import HealthGauge from '../components/HealthGauge';
 import { TemperatureTrendChart } from '../components/SVGLines';
 import { 
@@ -12,78 +12,21 @@ import {
   Activity,
   CheckCircle,
   Clock,
-  ChevronRight,
-  Loader2
+  ChevronRight
 } from 'lucide-react';
-import {
-  getMachineById,
-  getMachineKPIHistory,
-  getMachineRiskHistory,
-  getMachineDrift,
-  getCombinedTimeSeries
-} from '../services/factoryService';
 
 export default function MachineDetails({ 
   machineId, 
+  machine: machineProp,
+  machines, 
   onBack, 
   onScheduleMaintenanceShortcut,
   currentUser
 }) {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [machine, setMachine] = useState(null);
-  const [kpiHistory, setKpiHistory] = useState([]);
-  const [riskHistory, setRiskHistory] = useState([]);
-  const [driftData, setDriftData] = useState([]);
-  const [timeSeries, setTimeSeries] = useState([]);
+  const machine = machineProp || machines.find(m => m.id === machineId);
 
-  useEffect(() => {
-    let active = true;
-    const fetchDiagnostics = async () => {
-      if (!machineId) return;
-      try {
-        setLoading(true);
-        setError(null);
-        const [
-          machineRes,
-          kpisRes,
-          riskRes,
-          driftRes,
-          timeSeriesRes
-        ] = await Promise.all([
-          getMachineById(machineId),
-          getMachineKPIHistory(machineId),
-          getMachineRiskHistory(machineId),
-          getMachineDrift(machineId),
-          getCombinedTimeSeries(machineId, { limit: 30 })
-        ]);
-
-        if (active) {
-          setMachine(machineRes);
-          setKpiHistory(kpisRes);
-          setRiskHistory(riskRes);
-          setDriftData(driftRes);
-          setTimeSeries(timeSeriesRes.data || []);
-        }
-      } catch (err) {
-        console.error('Error fetching machine diagnostics:', err);
-        if (active) {
-          setError('Failed to fetch PostgreSQL predictive maintenance diagnostics for this machine.');
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchDiagnostics();
-    return () => {
-      active = false;
-    };
-  }, [machineId]);
-
-  if (!machineId) {
+  // If no machine found or selected, display list selector
+  if (!machine) {
     return (
       <div className="card" style={{ padding: '40px', textAlign: 'center' }}>
         <Activity size={48} style={{ color: 'var(--primary)', marginBottom: '16px' }} />
@@ -98,56 +41,19 @@ export default function MachineDetails({
     );
   }
 
-  if (loading) {
-    return (
-      <div className="card" style={{ padding: '60px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px' }}>
-        <Loader2 size={36} className="animate-spin" style={{ color: 'var(--primary)' }} />
-        <h3 style={{ fontWeight: 600 }}>Loading machine telemetry & risk forecast...</h3>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Asset: {machineId} • Reading tables from PostgreSQL</p>
-      </div>
-    );
-  }
-
-  if (error || !machine) {
-    return (
-      <div className="card" style={{ padding: '40px', borderLeft: '4px solid var(--danger)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <h3 style={{ color: 'var(--danger)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <AlertTriangle size={20} />
-          Diagnostic Connection Failed
-        </h3>
-        <p style={{ color: 'var(--text-primary)' }}>{error || 'No machine specifications found in plant registry.'}</p>
-        <button className="btn btn-secondary" style={{ alignSelf: 'flex-start', marginTop: '8px' }} onClick={onBack}>
-          Back to Asset Registry
-        </button>
-      </div>
-    );
-  }
-
-  // Derive predictive risk forecast from PostgreSQL risk assessments table
+  // Generate predictive risk analysis text dynamically
   const getRiskAnalysis = () => {
-    if (riskHistory && riskHistory.length > 0) {
-      const r = riskHistory[0];
-      return {
-        title: `${r.riskLevel.toUpperCase()} FAILURE FORECAST (${Math.round(r.failureProbability)}% LIKELIHOOD)`,
-        desc: `${r.primaryRecommendation} Likely cause: ${r.likelyCause} (Confidence: ${Math.round(r.causeConfidence)}%). Recommended window: ${r.maintenanceWindow}. ${r.actionRecommendations || ''}`,
-        severity: r.riskLevel,
-        color: r.riskLevel === 'Critical' ? 'var(--danger)' : r.riskLevel === 'Warning' ? 'var(--warning)' : 'var(--success)'
-      };
-    }
-    
-    // Fallback if no history exists (derived dynamically from health score)
-    const health = machine.healthScore !== undefined ? machine.healthScore : 100;
-    if (health < 50) {
+    if (machine.healthScore < 50) {
       return {
         title: "CRITICAL FAILURE PREDICTED (92% LIKELIHOOD)",
-        desc: `High temperature (${machine.temperature.toFixed(1)}°C) and critical vibration (${machine.vibration.toFixed(1)} mm/s) indicate bearing degradation. Immediate technician intervention is required.`,
+        desc: `High temperature (${machine.temperature.toFixed(1)}°C) and critical vibration (${machine.vibration.toFixed(1)} mm/s) indicate bearing degradation. Structural tool wear is at ${machine.toolWear.toFixed(1)}%. Immediate technician intervention is required.`,
         severity: "Critical",
         color: "var(--danger)"
       };
-    } else if (health < 80) {
+    } else if (machine.healthScore < 80) {
       return {
         title: "ELEVATED PREDICTIVE WEAR RISK (40% LIKELIHOOD)",
-        desc: `Thermal indicators show mild friction build-up. Spindle tool wear is currently ${machine.toolWear.toFixed(1)}% which is approaching threshold. Suggest scheduling calibration.`,
+        desc: `Thermal indicators show mild friction build-up. Spindle tool wear is currently ${machine.toolWear.toFixed(1)}% which is approaching threshold. Suggest scheduling calibration and cutter exchange within the next 48 production hours.`,
         severity: "Warning",
         color: "var(--warning)"
       };
@@ -163,16 +69,14 @@ export default function MachineDetails({
 
   const risk = getRiskAnalysis();
 
-  // Create chronological telemetry points for charts from PostgreSQL timeseries
-  const sensorTrendData = [...timeSeries]
-    .slice(0, 15)
-    .reverse()
-    .map(t => ({
-      label: t.timestamp ? new Date(t.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
-      value: t.temperature !== null && t.temperature !== undefined && t.temperature !== 0
-             ? parseFloat(t.temperature)
-             : parseFloat(t.volt || 160) / 4
-    }));
+  // Create simulated history points for the specific machine
+  const historicalTempData = [
+    { label: "18:00", value: Math.max(30, machine.temperature - 6) },
+    { label: "19:00", value: Math.max(30, machine.temperature - 2) },
+    { label: "20:00", value: Math.max(30, machine.temperature - 5) },
+    { label: "21:00", value: Math.max(30, machine.temperature + 3) },
+    { label: "22:00", value: machine.temperature }
+  ];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -184,7 +88,7 @@ export default function MachineDetails({
           Back to Asset Registry
         </button>
         <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-          Last Telemetry Update: <strong>Just Now (PostgreSQL-backed)</strong>
+          Last Telemetry Update: <strong>Just Now (Real-time)</strong>
         </span>
       </div>
 
@@ -197,7 +101,7 @@ export default function MachineDetails({
             <div className="card-header">
               <h3 className="card-title">Real-time Asset Health</h3>
             </div>
-            <HealthGauge score={machine.healthScore !== undefined ? machine.healthScore : 100} />
+            <HealthGauge score={machine.healthScore} />
           </div>
 
           {/* Core Machine Info Profile */}
@@ -237,12 +141,12 @@ export default function MachineDetails({
                 <span className="details-label">Commission Date</span>
                 <span className="details-value">
                   <Calendar size={12} style={{ display: 'inline', marginRight: '4px', verticalAlign: 'middle' }} />
-                  {machine.installationDate ? new Date(machine.installationDate).toLocaleDateString() : 'N/A'}
+                  {machine.installationDate}
                 </span>
               </div>
               <div className="details-list-item">
                 <span className="details-label">Last Inspected</span>
-                <span className="details-value">{machine.lastMaintenance ? new Date(machine.lastMaintenance).toLocaleDateString() : 'N/A'}</span>
+                <span className="details-value">{machine.lastMaintenance}</span>
               </div>
             </div>
           </div>
@@ -252,24 +156,24 @@ export default function MachineDetails({
         {/* Right Column: Sensors, Temp Graph, Maintenance Logs */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           
-          {/* Live Sensor Feeds */}
+          {/* Live Sensor Telemetry */}
           <div className="card" style={{ marginBottom: 0 }}>
             <div className="card-header">
               <h3 className="card-title">Live Sensor Feeds</h3>
-              <span className={`status-badge ${(machine.status || 'Healthy').toLowerCase()}`}>
-                <span className={`dot ${(machine.status || 'Healthy').toLowerCase()}`}></span>
-                {machine.status || 'Healthy'}
+              <span className={`status-badge ${machine.status.toLowerCase()}`}>
+                <span className={`dot ${machine.status.toLowerCase()}`}></span>
+                {machine.status}
               </span>
             </div>
             
             <div className="telemetry-grid">
-              {/* Temperature / Volt */}
+              {/* Temperature */}
               <div className="telemetry-block" style={{ borderLeft: `3px solid ${
                 machine.temperature > 85 ? 'var(--danger)' : machine.temperature > 70 ? 'var(--warning)' : 'var(--success)'
               }` }}>
                 <div className="telemetry-block-label">Temperature</div>
                 <div className="telemetry-block-value">
-                  {machine.temperature !== undefined ? machine.temperature.toFixed(1) : 'N/A'}
+                  {machine.temperature.toFixed(1)}
                   <span className="telemetry-block-unit">°C</span>
                 </div>
               </div>
@@ -280,7 +184,7 @@ export default function MachineDetails({
               }` }}>
                 <div className="telemetry-block-label">Tool Cutter Wear</div>
                 <div className="telemetry-block-value">
-                  {machine.toolWear !== undefined ? machine.toolWear.toFixed(1) : 'N/A'}
+                  {machine.toolWear.toFixed(1)}
                   <span className="telemetry-block-unit">%</span>
                 </div>
               </div>
@@ -291,41 +195,11 @@ export default function MachineDetails({
               }` }}>
                 <div className="telemetry-block-label">Vibration G-Force</div>
                 <div className="telemetry-block-value">
-                  {machine.vibration !== undefined ? machine.vibration.toFixed(1) : 'N/A'}
+                  {machine.vibration.toFixed(1)}
                   <span className="telemetry-block-unit">mm/s</span>
                 </div>
               </div>
-
-              {/* Volt */}
-              <div className="telemetry-block" style={{ borderLeft: '3px solid var(--primary)' }}>
-                <div className="telemetry-block-label">Line Voltage</div>
-                <div className="telemetry-block-value">
-                  {machine.volt !== undefined ? machine.volt.toFixed(1) : 'N/A'}
-                  <span className="telemetry-block-unit">V</span>
-                </div>
-              </div>
             </div>
-
-            {/* Regression Drift metrics */}
-            {driftData && driftData.length > 0 && (
-              <div style={{ marginTop: '16px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
-                <h4 style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: '8px' }}>Linear Regression Sensor Drift</h4>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '8px', fontSize: '0.75rem' }}>
-                  {driftData.map(d => (
-                    <div key={d.sensor} style={{ display: 'flex', flexDirection: 'column', padding: '6px 8px', backgroundColor: 'var(--bg-app)', borderRadius: '4px' }}>
-                      <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>{d.sensor.toUpperCase()}</span>
-                      <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: '2px 0' }}>
-                        Slope: {d.slope.toFixed(4)}
-                      </span>
-                      <span style={{ 
-                        color: d.classification === 'Warning' ? 'var(--warning)' : d.classification === 'Critical' ? 'var(--danger)' : 'var(--success)', 
-                        fontWeight: 700 
-                      }}>{d.classification}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Predictive Maintenance & Risk Alert */}
@@ -342,7 +216,7 @@ export default function MachineDetails({
                 {risk.title}
               </div>
               <p className="risk-alert-desc">{risk.desc}</p>
-              {(currentUser?.role === 'Admin' || currentUser?.role === 'Maintenance Engineer') && (machine.healthScore < 80 || risk.severity !== 'Healthy') && (
+              {(currentUser?.role === 'Admin' || currentUser?.role === 'Maintenance Engineer') && machine.healthScore < 80 && (
                 <div style={{ marginTop: '8px' }}>
                   <button 
                     className="btn btn-primary"
@@ -360,9 +234,9 @@ export default function MachineDetails({
           {/* Temperature history spark chart */}
           <div className="card" style={{ marginBottom: 0 }}>
             <div className="card-header">
-              <h3 className="card-title">Temperature Telemetry Trend (Recent logs)</h3>
+              <h3 className="card-title">Temperature Telemetry Trend (5h Window)</h3>
             </div>
-            <TemperatureTrendChart data={sensorTrendData} title="Thermal Log" />
+            <TemperatureTrendChart data={historicalTempData} title="Thermal Log" />
           </div>
 
           {/* Maintenance History table */}
@@ -387,9 +261,9 @@ export default function MachineDetails({
                     </tr>
                   </thead>
                   <tbody>
-                    {machine.maintenanceHistory.map((h, i) => (
+                    {(machine.maintenanceHistory || []).map((h, i) => (
                       <tr key={h.id || i}>
-                        <td style={{ fontWeight: 600 }}>{h.date ? new Date(h.date).toLocaleDateString() : 'N/A'}</td>
+                        <td style={{ fontWeight: 600 }}>{h.date}</td>
                         <td>
                           <span className={`status-badge ${
                             h.type === 'Breakdown' ? 'critical' : h.type === 'Calibration' ? 'warning' : 'healthy'
@@ -398,7 +272,7 @@ export default function MachineDetails({
                           </span>
                         </td>
                         <td>{h.technician}</td>
-                        <td>{h.partsReplaced || 'None'}</td>
+                        <td>{h.partsReplaced}</td>
                         <td style={{ whiteSpace: 'normal', minWidth: '180px', fontSize: '0.8rem' }}>{h.remarks}</td>
                       </tr>
                     ))}
@@ -432,9 +306,9 @@ export default function MachineDetails({
                     </tr>
                   </thead>
                   <tbody>
-                    {machine.defectHistory.map((d, i) => (
+                    {(machine.defectHistory || []).map((d, i) => (
                       <tr key={d.id || i}>
-                        <td>{d.date ? new Date(d.date).toLocaleDateString() : 'N/A'}</td>
+                        <td>{d.date}</td>
                         <td><code>{d.productId}</code></td>
                         <td>{d.type}</td>
                         <td>
