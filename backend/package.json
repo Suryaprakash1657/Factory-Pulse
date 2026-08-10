@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
+    "db:reset": "node src/utils/reset-db.js",
     "db:import": "node src/utils/import-azure-csv.js",
     "test": "node --test test/*.test.js"
   },
