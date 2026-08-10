@@ -30,6 +30,9 @@ export default function OperationsLog({
     if (currentUser?.role === 'Quality Inspector') {
       return 'defect';
     }
+    if (currentUser?.role === 'Operator') {
+      return 'maintHistory';
+    }
     return 'maintenance';
   });
 
@@ -241,7 +244,7 @@ export default function OperationsLog({
       {/* Tabs Switcher */}
       <div className="card" style={{ marginBottom: 0, padding: '12px 24px' }}>
         <div className="tabs-header" style={{ marginBottom: 0, borderBottom: 'none', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          {(currentUser?.role === 'Admin' || currentUser?.role === 'Maintenance Engineer' || currentUser?.role === 'Operator') && (
+          {(currentUser?.role === 'Admin' || currentUser?.role === 'Maintenance Engineer') && (
             <button 
               className={`tab-btn ${activeTab === 'maintenance' ? 'active' : ''}`}
               onClick={() => setActiveTab('maintenance')}
